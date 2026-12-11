@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { clubSections, initialPickerSection, pickerGridRows, trainingImplementSections } from './pickerSections';
+import {
+  clubSections,
+  initialPickerSection,
+  pickerGridRows,
+  sectionAfterSelectionChange,
+  trainingImplementSections,
+} from './pickerSections';
 
 describe('initialPickerSection', () => {
   const clubs = clubSections();
@@ -19,6 +25,22 @@ describe('initialPickerSection', () => {
   it('opens the matching training group', () => {
     const groups = trainingImplementSections();
     expect(initialPickerSection(groups, 'stack-160g')).toBe('TheStack');
+  });
+});
+
+describe('sectionAfterSelectionChange', () => {
+  const clubs = clubSections();
+
+  it('moves to Woods when a wood is chosen remotely while Irons is open', () => {
+    expect(sectionAfterSelectionChange(clubs, '7-iron', '5-wood', 'Irons')).toBe('Woods');
+  });
+
+  it('keeps the open tab while the selection is unchanged', () => {
+    expect(sectionAfterSelectionChange(clubs, '7-iron', '7-iron', 'Woods')).toBe('Woods');
+  });
+
+  it('keeps the open tab when no tab holds the new selection', () => {
+    expect(sectionAfterSelectionChange(clubs, '7-iron', 'not-a-club', 'Irons')).toBe('Irons');
   });
 });
 

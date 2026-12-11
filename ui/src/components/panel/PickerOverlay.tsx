@@ -2,7 +2,12 @@ import { useState, type CSSProperties } from 'react';
 import { clubGroupLabel } from '../../i18n';
 import { useI18n } from '../../i18n/useI18n';
 import { PanelAction } from './PanelAction';
-import { initialPickerSection, pickerGridRows, type PickerSection } from './pickerSections';
+import {
+  initialPickerSection,
+  pickerGridRows,
+  sectionAfterSelectionChange,
+  type PickerSection,
+} from './pickerSections';
 
 interface PickerOverlayProps {
   title: string;
@@ -22,6 +27,13 @@ interface PickerOverlayProps {
 export function PickerOverlay({ title, selectedId, sections, onSelect, onClose, wide = false }: PickerOverlayProps) {
   const { t } = useI18n();
   const [sectionName, setSectionName] = useState(() => initialPickerSection(sections, selectedId));
+  // The selection can change while the picker is open (remote club change): show the tab that holds it,
+  // otherwise the new club is selected but stays hidden behind the tab that was open.
+  const [seenSelectedId, setSeenSelectedId] = useState(selectedId);
+  if (selectedId !== seenSelectedId) {
+    setSeenSelectedId(selectedId);
+    setSectionName(sectionAfterSelectionChange(sections, seenSelectedId, selectedId, sectionName));
+  }
   const activeSection = sections.find((section) => section.name === sectionName) ?? sections[0];
   const options = activeSection?.options ?? [];
   const rows = pickerGridRows(sections);

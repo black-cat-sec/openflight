@@ -30,6 +30,24 @@ export function initialPickerSection(sections: ReadonlyArray<PickerSection>, sel
   return match?.name ?? sections[0]?.name ?? '';
 }
 
+/**
+ * The tab to show after the selection changed from outside the picker (the GMax phone app or a voice
+ * command sets the club through `/api/club` while the picker is open): the family that holds the new
+ * selection. Unchanged selection, or one no tab holds, keeps the tab the golfer is looking at.
+ */
+export function sectionAfterSelectionChange(
+  sections: ReadonlyArray<PickerSection>,
+  previousId: string,
+  selectedId: string,
+  currentSection: string
+): string {
+  if (selectedId === previousId) {
+    return currentSection;
+  }
+  const match = sections.find((section) => section.options.some((option) => option.id === selectedId));
+  return match?.name ?? currentSection;
+}
+
 export const PICKER_COLUMNS = 4;
 
 /** Rows needed to show the densest tab at `PICKER_COLUMNS` across, so tile size stays stable. */
